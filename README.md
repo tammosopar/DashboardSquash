@@ -10,6 +10,6 @@ Een statisch dashboard voor Tammo en Seger met de stand, het aantal gewonnen gam
 
 ## Een uitslag toevoegen
 
-Kies **Uitslag toevoegen** en vul de datum, het aantal gewonnen games en het gedeelde wachtwoord in. Nieuwe uitslagen worden door de server gecontroleerd en opgeslagen, waarna ze direct zichtbaar zijn voor bezoekers. In de lokale demo worden nieuwe uitslagen alleen in de browser bewaard.
+Kies **Uitslag toevoegen** en vul de datum, het aantal gewonnen games en het gedeelde wachtwoord in. Je kunt per speler ook het aantal tweeners invullen. Laat het veld leeg als het aantal onbekend is. Nieuwe uitslagen worden door de server gecontroleerd en opgeslagen, waarna ze direct zichtbaar zijn voor bezoekers. In de lokale demo worden nieuwe uitslagen alleen in de browser bewaard.
 
 De eerste vier uitslagen staan ook in `scores.json`. Nieuwe uitslagen worden opgeslagen in de database van de DashboardSquash API.
