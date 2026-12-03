@@ -51,31 +51,6 @@ h1 .versus { display: inline-block; vertical-align: .1em; margin: 0 .11em; paddi
   color: var(--light-ink);
   box-shadow: 0 .23rem 0 #a6a8a6;
 }
-.court { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.court::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 10%;
-  width: 43%;
-  height: 58%;
-  border: 1px solid #aeb8bf55;
-  transform: translateX(-50%);
-  background: linear-gradient(transparent 62%, #aeb8bf55 62% 63%, transparent 63%);
-}
-.court::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 68%;
-  width: 85%;
-  height: 40%;
-  transform: translateX(-50%);
-  clip-path: polygon(24.7% 0, 75.3% 0, 100% 100%, 0 100%);
-  background:
-    linear-gradient(90deg, transparent 49.85%, #aeb8bf55 49.85% 50.15%, transparent 50.15%),
-    linear-gradient(#aeb8bf20 48%, #aeb8bf55 48% 49%, #aeb8bf20 49%);
-}
 .section-title { font-size: .92rem; font-weight: 780; }
 .hero .section-title { text-align: center; color: var(--light-muted); }
 .scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(.25rem, 1.8vw, 1rem); max-width: 33rem; margin: .55rem auto 0; text-align: center; }
@@ -97,9 +72,6 @@ h1 .versus { display: inline-block; vertical-align: .1em; margin: 0 .11em; paddi
 .player-pair > div { display: flex; justify-content: space-between; align-items: baseline; gap: .25rem .4rem; padding: .3rem .47rem; border-radius: .3rem; background: var(--player-tint); color: var(--player-ink); flex-wrap: wrap; }
 .player-pair dt { font-size: .83rem; font-weight: 720; }
 .player-pair dd { font-size: 1.28rem; line-height: 1.1; font-weight: 850; font-variant-numeric: tabular-nums; }
-.games-share { display: flex; overflow: hidden; height: .32rem; margin-top: .48rem; border-radius: 1rem; background: #deded9; }
-.games-share .tammo { background: #bd7825; }
-.games-share .seger { background: #3881ac; }
 .history { padding: .9rem clamp(.65rem, 2vw, 1.16rem) 1rem; }
 .history-heading { display: flex; justify-content: space-between; align-items: center; gap: .7rem; }
 .history h2, .injury-top h2, dialog h2 { font-size: clamp(1.27rem, 2.6vw, 1.69rem); font-weight: 870; letter-spacing: -.047em; }
@@ -184,7 +156,6 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--ink); font-weight: 770;
   .winner { padding-inline: .22rem; font-size: .75rem; }
 }
 @media (forced-colors: active) {
-  .court, .games-share { display: none; }
   .player span, h1 .versus, .player-pair > div, .hero { border: 1px solid CanvasText; }
 }
 </style>
@@ -198,7 +169,6 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--ink); font-weight: 770;
   <h1><span class="name">Tammo</span> <span class="versus">vs.</span> <span class="name">Seger</span></h1>
   <div class="overview">
     <section class="panel hero" aria-labelledby="score-title">
-      <div class="court" aria-hidden="true"></div>
       <h2 class="section-title" id="score-title">Gewonnen wedstrijden</h2>
       <div class="scoreboard">
         <div class="player tammo"><strong id="tammo-wins">–</strong><span>Tammo</span></div>
@@ -217,9 +187,6 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--ink); font-weight: 770;
           <div class="tammo"><dt>Tammo</dt><dd id="tammo-games">–</dd></div>
           <div class="seger"><dt>Seger</dt><dd id="seger-games">–</dd></div>
         </dl>
-        <div class="games-share" aria-hidden="true">
-          <span class="tammo" id="tammo-games-share"></span><span class="seger" id="seger-games-share"></span>
-        </div>
       </div>
       <div class="metric">
         <h2 class="section-title">Geregistreerde tweeners</h2>
@@ -426,11 +393,8 @@ function render() {
     tammoWins === segerWins ? 'De stand is gelijk' :
     (tammoWins > segerWins ? 'Tammo' : 'Seger') + ' leidt in gewonnen wedstrijden';
   byId('count').textContent = ordered.length;
-  const totalGames = tammoGames + segerGames;
-  for (const [player, games] of [['tammo', tammoGames], ['seger', segerGames]]) {
-    byId(player + '-games').textContent = games;
-    byId(player + '-games-share').style.width = (totalGames ? 100 * games / totalGames : 0) + '%';
-  }
+  byId('tammo-games').textContent = tammoGames;
+  byId('seger-games').textContent = segerGames;
   for (const player of ['tammo', 'seger']) {
     const counts = ordered.map(row => row[player + 'Tweeners']).filter(count => count != null);
     byId(player + '-tweener-total').textContent = counts.length ? counts.reduce((total, count) => total + count, 0) : '–';
