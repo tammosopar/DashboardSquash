@@ -16,4 +16,4 @@ De eerste vier uitslagen staan ook in `scores.json`. Nieuwe uitslagen worden opg
 
 ## Een wedstrijd verwijderen
 
-Kies **Verwijder** bij de datum in de uitslagenlijst. Controleer de wedstrijd en bevestig met het gedeelde wachtwoord. De wedstrijd verdwijnt uit het openbare overzicht en de totalen worden bijgewerkt.
+Tik op het prullenbakicoon boven de uitslagentabel. Kies de wedstrijd en bevestig met het gedeelde wachtwoord. De wedstrijd verdwijnt uit het openbare overzicht en de totalen worden bijgewerkt.
