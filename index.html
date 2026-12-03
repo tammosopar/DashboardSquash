@@ -110,8 +110,7 @@ a { color: var(--blue); }
       <label>Seger · games<input id="seger" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
     </div>
     <div id="auth" hidden>
-      <label>GitHub-token<input id="token" type="password" autocomplete="off" spellcheck="false"></label>
-      <p class="help">Gebruik een <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a> voor alleen deze repository, met <strong>Contents: Read and write</strong>. Het token wordt na deze invoerpoging uit het formulier gewist.</p>
+      <label>Wachtwoord<input id="password" type="password" autocomplete="current-password" maxlength="128" spellcheck="false"></label>
     </div>
     <p class="help" id="local-help" hidden>In deze demo worden nieuwe scores in deze browser opgeslagen.</p>
     <p id="error" role="alert" hidden></p>
@@ -136,15 +135,12 @@ const byId = id => document.getElementById(id);
 const seed = JSON.parse(byId('seed-data').textContent);
 const demoKey = 'dashboardsquash:scores:v1';
 const pages = location.protocol === 'https:' && location.hostname.endsWith('.github.io');
-const owner = location.hostname.split('.')[0];
-const repo = location.pathname.split('/')[1] || location.hostname;
-const api = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' +
-  encodeURIComponent(repo) + '/contents/scores.json';
+const api = 'https://dashboardsquash-api.magneticcraft3.chatgpt.site/scores';
 const dateFormat = new Intl.DateTimeFormat('nl-NL', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
 const todayFormat = new Intl.DateTimeFormat('sv-SE', {year:'numeric', month:'2-digit', day:'2-digit', timeZone:'Europe/Amsterdam'});
 const dialog = byId('entry');
 const form = byId('score-form');
-const token = byId('token');
+const password = byId('password');
 let scores = seed;
 let saving = false;
 let scoreRevision = 0;
@@ -212,24 +208,6 @@ function showError(message) {
   byId('error').hidden = !message;
 }
 
-async function githubRequest(secret, options = {}) {
-  const response = await fetch(api, {
-    ...options,
-    cache: 'no-store',
-    redirect: 'error',
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: 'Bearer ' + secret,
-      'Content-Type': 'application/json'
-    }
-  });
-  if (response.status === 401) throw new Error('GitHub accepteert dit token niet. Controleer of het nog geldig is.');
-  if (response.status === 403 || response.status === 404) {
-    throw new Error('GitHub geeft geen toegang. Controleer de repository en de rechten van het token.');
-  }
-  return response;
-}
-
 function mergeScore(existing, match) {
   const sameDate = existing.find(row => row.date === match.date);
   if (!sameDate) return [...existing, match].sort((a,b) => a.date.localeCompare(b.date));
@@ -238,25 +216,14 @@ function mergeScore(existing, match) {
 }
 
 async function publishScore(match, secret) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const read = await githubRequest(secret);
-    if (!read.ok) throw new Error('Het scorebestand kon niet worden opgehaald.');
-    const file = await read.json();
-    const existing = validateScores(JSON.parse(atob(file.content)));
-    const updated = mergeScore(existing, match);
-    if (existing === updated) return existing;
-    const write = await githubRequest(secret, {
-      method: 'PUT',
-      body: JSON.stringify({
-        message: 'Squashuitslag ' + match.date,
-        sha: file.sha,
-        content: btoa(JSON.stringify(updated, null, 2) + '\n')
-      })
-    });
-    if (write.ok) return updated;
-    if (write.status !== 409) throw new Error('GitHub kon de uitslag niet opslaan (' + write.status + ').');
-  }
-  throw new Error('De uitslagen zijn ondertussen gewijzigd. Probeer het opnieuw.');
+  const response = await fetch(api, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({...match, password: secret})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'De uitslag kon niet worden opgeslagen.');
+  return validateScores(result);
 }
 
 function demoScores() {
@@ -268,7 +235,7 @@ async function loadScores() {
   try {
     let loaded;
     if (pages) {
-      const response = await fetch('./scores.json', {cache:'no-store'});
+      const response = await fetch(api, {cache:'no-store'});
       if (!response.ok) throw new Error('Scorebestand niet beschikbaar.');
       loaded = validateScores(await response.json());
     } else {
@@ -278,13 +245,13 @@ async function loadScores() {
     scores = loaded;
     render();
   } catch {
-    if (revision === scoreRevision) byId('notice').textContent = 'De opgeslagen uitslagen konden niet worden geladen.';
+    if (revision === scoreRevision) byId('notice').textContent = 'De actuele uitslagen zijn tijdelijk niet beschikbaar. Hieronder staan de eerste vier uitslagen.';
   }
 }
 
 byId('auth').hidden = !pages;
 byId('local-help').hidden = pages;
-token.required = pages;
+password.required = pages;
 
 byId('add').addEventListener('click', () => {
   form.reset();
@@ -294,7 +261,7 @@ byId('add').addEventListener('click', () => {
 });
 byId('cancel').addEventListener('click', () => dialog.close());
 dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
-dialog.addEventListener('close', () => { token.value = ''; });
+dialog.addEventListener('close', () => { password.value = ''; });
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -317,8 +284,8 @@ form.addEventListener('submit', async event => {
   saving = byId('save').disabled = byId('cancel').disabled = true;
   try {
     if (pages) {
-      const secret = token.value.trim();
-      token.value = '';
+      const secret = password.value;
+      password.value = '';
       scores = await publishScore(match, secret);
     } else {
       const updated = mergeScore(demoScores(),match);
@@ -329,7 +296,7 @@ form.addEventListener('submit', async event => {
     render();
     dialog.close();
     byId('notice').textContent = pages
-      ? 'Opgeslagen. Bezoekers zien de uitslag zodra GitHub Pages de update heeft gepubliceerd.'
+      ? 'Uitslag opgeslagen en zichtbaar voor bezoekers.'
       : 'Uitslag opgeslagen in deze browser.';
   } catch (error) {
     showError(error instanceof TypeError ? 'Verbinding verbroken. Probeer het opnieuw.' : error.message);
