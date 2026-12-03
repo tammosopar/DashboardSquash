@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="De onderlinge squashstand van Tammo en Seger.">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Squash · Tammo &amp; Seger</title>
+<style>
+:root {
+  color-scheme: dark; font-family: system-ui, sans-serif;
+  --bg: #111817; --panel: #1c2724; --edge: #364741;
+  --ink: #f0f7f3; --muted: #adbbb5; --lime: #d3f778; --blue: #a9d8fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { width: min(100% - 2rem, 62rem); margin: 2rem auto 3rem; }
+header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.15rem; }
+.brand { display: flex; align-items: center; gap: .6rem; font-weight: 750; letter-spacing: -.025em; }
+.ball { display: inline-block; width: 1.2rem; height: 1.2rem; border: 2px solid var(--lime); border-radius: 50%; position: relative; }
+.ball::after { content: ''; position: absolute; width: .22rem; height: .22rem; background: var(--lime); border-radius: 50%; top: .22rem; right: .2rem; }
+button, input { font: inherit; }
+button { border: 1px solid transparent; border-radius: .65rem; cursor: pointer; min-height: 2.75rem; padding: .55rem 1rem; font-weight: 700; }
+.primary { background: var(--lime); color: #141d0a; }
+.secondary { background: transparent; color: var(--ink); border-color: var(--edge); }
+button:hover { filter: brightness(1.09); }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.hero { background: linear-gradient(125deg,#26362b,#1d2b2c); border: 1px solid var(--edge); border-radius: 1.25rem; padding: clamp(1.2rem, 4vw, 2.6rem); position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: .7rem; border: 1px solid #ffffff0f; border-radius: .8rem; pointer-events: none; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.75rem); letter-spacing: -.05em; text-align: center; }
+.scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(.5rem, 4vw, 2.5rem); margin: .8rem auto 0; max-width: 39rem; text-align: center; }
+.player { display: grid; gap: .35rem; }
+.player strong { font-size: clamp(3.55rem, 12vw, 7rem); line-height: 1; letter-spacing: -.09em; font-variant-numeric: tabular-nums; }
+.player span { font-size: clamp(1rem, 3vw, 1.35rem); font-weight: 750; }
+.tammo { color: var(--lime); } .seger { color: var(--blue); }
+.divider { color: var(--muted); font-size: 1.5rem; }
+#lead { color: var(--muted); text-align: center; margin-top: 1.2rem; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-block: .8rem; }
+.metric, .history { background: var(--panel); border: 1px solid var(--edge); border-radius: 1rem; }
+.metric { padding: .9rem 1rem; min-width: 0; }
+.metric span { display: block; color: var(--muted); font-size: .9rem; }
+.metric strong { display: block; margin-top: .2rem; font-size: clamp(1.1rem, 3.7vw, 1.65rem); letter-spacing: -.04em; }
+.history { padding: clamp(.8rem, 3vw, 1.5rem); }
+.history h2, dialog h2 { font-size: 1.25rem; letter-spacing: -.02em; }
+table { width: 100%; border-collapse: collapse; margin-top: .7rem; }
+th, td { padding: .7rem .35rem; text-align: left; }
+thead { color: var(--muted); font-size: .875rem; }
+tbody tr { border-top: 1px solid var(--edge); }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+.number { text-align: center; font-variant-numeric: tabular-nums; }
+.winner { display: inline-block; color: var(--ink); font-size: .875rem; font-weight: 650; }
+#notice { color: var(--muted); margin-top: .8rem; }
+dialog { width: min(100% - 2rem, 29rem); border: 1px solid var(--edge); background: var(--panel); color: var(--ink); border-radius: 1rem; padding: 1.25rem; max-height: calc(100dvh - 2rem); }
+dialog::backdrop { background: #080e0cba; }
+form { display: grid; gap: .8rem; margin-top: .9rem; }
+label { display: grid; gap: .3rem; font-size: .95rem; font-weight: 650; min-width: 0; }
+input { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--bg); color: var(--ink); }
+.inputs, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.help { font-size: .875rem; color: var(--muted); }
+a { color: var(--blue); }
+#error { color: #ffc0ad; }
+[hidden] { display: none !important; }
+@media (max-width: 380px) {
+  main { width: calc(100% - 1rem); margin-top: 1rem; }
+  .metrics { gap: .35rem; }
+  .metric { padding: .6rem .45rem; }
+  th, td { padding-inline: .2rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="ball" aria-hidden="true"></span> Squashstanden</div>
+    <button class="primary" id="add" type="button">+ Uitslag toevoegen</button>
+  </header>
+  <section class="hero" aria-labelledby="title">
+    <h1 id="title">Tammo vs. Seger</h1>
+    <div class="scoreboard" aria-label="Gewonnen wedstrijden">
+      <div class="player tammo"><strong id="tammo-wins">–</strong><span>Tammo</span></div>
+      <span class="divider" aria-hidden="true">–</span>
+      <div class="player seger"><strong id="seger-wins">–</strong><span>Seger</span></div>
+    </div>
+    <p id="lead" aria-live="polite"></p>
+  </section>
+  <section class="metrics" aria-label="Statistieken">
+    <div class="metric"><span>Wedstrijden</span><strong id="count">–</strong></div>
+    <div class="metric"><span>Games totaal</span><strong id="games">–</strong></div>
+    <div class="metric"><span>Laatste winnaar</span><strong id="latest">–</strong></div>
+  </section>
+  <section class="history" aria-labelledby="history-title">
+    <h2 id="history-title">Uitslagen</h2>
+    <table aria-labelledby="history-title">
+      <thead><tr><th scope="col">Datum</th><th scope="col" class="number">Tammo</th><th scope="col" class="number">Seger</th><th scope="col">Winnaar</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </section>
+  <p id="notice" role="status"></p>
+</main>
+<dialog id="entry" aria-labelledby="entry-title">
+  <h2 id="entry-title">Uitslag toevoegen</h2>
+  <form id="score-form">
+    <label>Wedstrijddatum<input id="date" type="date" required></label>
+    <div class="inputs">
+      <label>Tammo · games<input id="tammo" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
+      <label>Seger · games<input id="seger" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
+    </div>
+    <div id="auth" hidden>
+      <label>GitHub-token<input id="token" type="password" autocomplete="off" spellcheck="false"></label>
+      <p class="help">Gebruik een <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">fine-grained token</a> voor alleen deze repository, met <strong>Contents: Read and write</strong>. Het token wordt na deze invoerpoging uit het formulier gewist.</p>
+    </div>
+    <p class="help" id="local-help" hidden>In deze demo worden nieuwe scores in deze browser opgeslagen.</p>
+    <p id="error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="secondary" id="cancel" type="button">Annuleren</button>
+      <button class="primary" id="save" type="submit">Opslaan</button>
+    </div>
+  </form>
+</dialog>
+<script id="seed-data" type="application/json">
+[
+  {"date":"2026-11-11","tammo":4,"seger":3},
+  {"date":"2026-11-18","tammo":5,"seger":3},
+  {"date":"2026-11-25","tammo":4,"seger":2},
+  {"date":"2026-12-02","tammo":3,"seger":4}
+]
+</script>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const seed = JSON.parse(byId('seed-data').textContent);
+const demoKey = 'dashboardsquash:scores:v1';
+const pages = location.protocol === 'https:' && location.hostname.endsWith('.github.io');
+const owner = location.hostname.split('.')[0];
+const repo = location.pathname.split('/')[1] || location.hostname;
+const api = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' +
+  encodeURIComponent(repo) + '/contents/scores.json';
+const dateFormat = new Intl.DateTimeFormat('nl-NL', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
+const todayFormat = new Intl.DateTimeFormat('sv-SE', {year:'numeric', month:'2-digit', day:'2-digit', timeZone:'Europe/Amsterdam'});
+const dialog = byId('entry');
+const form = byId('score-form');
+const token = byId('token');
+let scores = seed;
+let saving = false;
+let scoreRevision = 0;
+
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
+  const parsed = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === value;
+}
+
+function validScore(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 999;
+}
+
+function validateScores(data) {
+  if (!Array.isArray(data) || !data.every(row => row && validDate(row.date) &&
+      validScore(row.tammo) && validScore(row.seger) && row.tammo !== row.seger) ||
+      new Set(data.map(row => row.date)).size !== data.length) {
+    throw new Error('Het scorebestand bevat ongeldige uitslagen.');
+  }
+  return data;
+}
+
+function winner(row) {
+  return row.tammo > row.seger ? 'Tammo' : 'Seger';
+}
+
+function render() {
+  const ordered = [...scores].sort((a,b) => b.date.localeCompare(a.date));
+  const tammoWins = ordered.filter(row => winner(row) === 'Tammo').length;
+  const segerWins = ordered.length - tammoWins;
+  const tammoGames = ordered.reduce((total,row) => total + row.tammo, 0);
+  const segerGames = ordered.reduce((total,row) => total + row.seger, 0);
+  byId('tammo-wins').textContent = tammoWins;
+  byId('seger-wins').textContent = segerWins;
+  byId('lead').textContent = ordered.length === 0 ? 'Nog geen wedstrijden gespeeld' :
+    tammoWins === segerWins ? 'De stand is gelijk' :
+    (tammoWins > segerWins ? 'Tammo' : 'Seger') + ' leidt in gewonnen wedstrijden';
+  byId('count').textContent = ordered.length;
+  byId('games').textContent = tammoGames + ' – ' + segerGames;
+  byId('latest').textContent = ordered.length ? winner(ordered[0]) : '–';
+  const rows = ordered.map(row => {
+    const tr = document.createElement('tr');
+    const time = document.createElement('time');
+    time.dateTime = row.date;
+    time.textContent = dateFormat.format(new Date(row.date + 'T00:00:00Z'));
+    tr.insertCell().append(time);
+    for (const player of ['tammo', 'seger']) {
+      const cell = tr.insertCell();
+      cell.className = 'number';
+      if (row[player] === Math.max(row.tammo, row.seger)) cell.classList.add(player);
+      cell.textContent = row[player];
+    }
+    const label = document.createElement('span');
+    label.className = 'winner';
+    label.textContent = winner(row);
+    tr.insertCell().append(label);
+    return tr;
+  });
+  byId('results').replaceChildren(...rows);
+}
+
+function showError(message) {
+  byId('error').textContent = message;
+  byId('error').hidden = !message;
+}
+
+async function githubRequest(secret, options = {}) {
+  const response = await fetch(api, {
+    ...options,
+    cache: 'no-store',
+    redirect: 'error',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      Authorization: 'Bearer ' + secret,
+      'Content-Type': 'application/json'
+    }
+  });
+  if (response.status === 401) throw new Error('GitHub accepteert dit token niet. Controleer of het nog geldig is.');
+  if (response.status === 403 || response.status === 404) {
+    throw new Error('GitHub geeft geen toegang. Controleer de repository en de rechten van het token.');
+  }
+  return response;
+}
+
+function mergeScore(existing, match) {
+  const sameDate = existing.find(row => row.date === match.date);
+  if (!sameDate) return [...existing, match].sort((a,b) => a.date.localeCompare(b.date));
+  if (sameDate.tammo === match.tammo && sameDate.seger === match.seger) return existing;
+  throw new Error('Voor deze datum staat al een andere uitslag.');
+}
+
+async function publishScore(match, secret) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const read = await githubRequest(secret);
+    if (!read.ok) throw new Error('Het scorebestand kon niet worden opgehaald.');
+    const file = await read.json();
+    const existing = validateScores(JSON.parse(atob(file.content)));
+    const updated = mergeScore(existing, match);
+    if (existing === updated) return existing;
+    const write = await githubRequest(secret, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: 'Squashuitslag ' + match.date,
+        sha: file.sha,
+        content: btoa(JSON.stringify(updated, null, 2) + '\n')
+      })
+    });
+    if (write.ok) return updated;
+    if (write.status !== 409) throw new Error('GitHub kon de uitslag niet opslaan (' + write.status + ').');
+  }
+  throw new Error('De uitslagen zijn ondertussen gewijzigd. Probeer het opnieuw.');
+}
+
+function demoScores() {
+  return validateScores(JSON.parse(localStorage.getItem(demoKey) ?? JSON.stringify(seed)));
+}
+
+async function loadScores() {
+  const revision = scoreRevision;
+  try {
+    let loaded;
+    if (pages) {
+      const response = await fetch('./scores.json', {cache:'no-store'});
+      if (!response.ok) throw new Error('Scorebestand niet beschikbaar.');
+      loaded = validateScores(await response.json());
+    } else {
+      loaded = demoScores();
+    }
+    if (revision !== scoreRevision) return;
+    scores = loaded;
+    render();
+  } catch {
+    if (revision === scoreRevision) byId('notice').textContent = 'De opgeslagen uitslagen konden niet worden geladen.';
+  }
+}
+
+byId('auth').hidden = !pages;
+byId('local-help').hidden = pages;
+token.required = pages;
+
+byId('add').addEventListener('click', () => {
+  form.reset();
+  showError('');
+  byId('date').value = byId('date').max = todayFormat.format(new Date());
+  dialog.showModal();
+});
+byId('cancel').addEventListener('click', () => dialog.close());
+dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+dialog.addEventListener('close', () => { token.value = ''; });
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (saving) return;
+  showError('');
+  const match = {
+    date: byId('date').value,
+    tammo: byId('tammo').valueAsNumber,
+    seger: byId('seger').valueAsNumber
+  };
+  if (!validDate(match.date) || match.date > todayFormat.format(new Date()) ||
+      !validScore(match.tammo) || !validScore(match.seger)) {
+    showError('Vul een geldige datum en twee hele scores in.');
+    return;
+  }
+  if (match.tammo === match.seger) {
+    showError('Vul twee verschillende scores in.');
+    return;
+  }
+  saving = byId('save').disabled = byId('cancel').disabled = true;
+  try {
+    if (pages) {
+      const secret = token.value.trim();
+      token.value = '';
+      scores = await publishScore(match, secret);
+    } else {
+      const updated = mergeScore(demoScores(),match);
+      localStorage.setItem(demoKey, JSON.stringify(updated));
+      scores = updated;
+    }
+    scoreRevision++;
+    render();
+    dialog.close();
+    byId('notice').textContent = pages
+      ? 'Opgeslagen. Bezoekers zien de uitslag zodra GitHub Pages de update heeft gepubliceerd.'
+      : 'Uitslag opgeslagen in deze browser.';
+  } catch (error) {
+    showError(error instanceof TypeError ? 'Verbinding verbroken. Probeer het opnieuw.' : error.message);
+  } finally {
+    saving = byId('save').disabled = byId('cancel').disabled = false;
+  }
+});
+
+render();
+loadScores();
+</script>
+</body>
+</html>
