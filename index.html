@@ -387,12 +387,10 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--ice); font-weight: 770;
     <div class="injury-top">
       <div>
         <h2 id="injury-title" tabindex="-1">Blessurekaart</h2>
-        <p class="help" id="injury-status" role="status">Open de kaart met het dashboardwachtwoord.</p>
+        <p class="help" id="injury-status" role="status">Blessures worden geladen…</p>
       </div>
       <div class="injury-actions">
-        <button class="secondary" id="view-injuries" type="button">Blessures bekijken</button>
         <button class="primary" id="add-injury" type="button">+ Blessure toevoegen</button>
-        <button class="secondary" id="lock-injuries" type="button" hidden>Vergrendel</button>
       </div>
     </div>
     <div class="body-view" role="group" aria-label="Kijkrichting">
@@ -463,6 +461,7 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--ice); font-weight: 770;
 <dialog id="injury-dialog" aria-labelledby="injury-dialog-title">
   <h2 id="injury-dialog-title">Blessure toevoegen</h2>
   <form id="injury-form">
+    <p class="help">Geregistreerde blessures zijn zichtbaar voor bezoekers.</p>
     <div id="injury-fields">
       <label>Speler
         <select id="injury-player" required>
@@ -831,7 +830,7 @@ loadScores();
   const live = location.protocol === 'https:' && location.hostname === 'tammosopar.github.io';
   let entries = null;
   let view = 'front';
-  let mode = 'list';
+  let injuryRevision = 0;
   let busy = false;
 
   function drawBody(player, marked) {
@@ -892,22 +891,30 @@ loadScores();
         list.append(item);
       }
     }
-    get('lock-injuries').hidden = entries === null;
-    get('view-injuries').hidden = entries !== null || !live;
     get('add-injury').hidden = !live;
   }
 
-  function open(action) {
-    mode = action;
-    const adding = action === 'add';
-    const fields = get('injury-fields');
-    form.reset();
-    fields.hidden = !adding;
-    for (const select of fields.querySelectorAll('select')) select.disabled = !adding;
-    get('injury-dialog-title').textContent = adding ? 'Blessure toevoegen' : 'Blessurekaart openen';
-    get('injury-submit').textContent = adding ? 'Opslaan' : 'Kaart openen';
-    get('injury-error').hidden = true;
-    dialog.showModal();
+  async function injuryEntries(response) {
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'De blessurekaart is tijdelijk niet beschikbaar.');
+    if (!Array.isArray(result) || !result.every(entry => entry && Object.hasOwn(playerNames, entry.player) && parts.has(entry.part))) {
+      throw new Error('De blessurekaart kon niet worden geladen.');
+    }
+    return result;
+  }
+
+  async function loadInjuries() {
+    const revision = injuryRevision;
+    try {
+      const loaded = await injuryEntries(await fetch(api, {cache: 'no-store'}));
+      if (revision !== injuryRevision) return;
+      entries = loaded;
+      render();
+      get('injury-status').textContent = entries.length ? 'De geregistreerde lichaamsdelen lichten op.' : 'Er zijn nog geen blessures geregistreerd.';
+    } catch {
+      if (revision !== injuryRevision) return;
+      get('injury-status').textContent = 'De blessures konden niet worden geladen. Vernieuw de pagina om het opnieuw te proberen.';
+    }
   }
 
   for (const button of buttons) {
@@ -916,13 +923,10 @@ loadScores();
       render();
     });
   }
-  get('view-injuries').addEventListener('click', () => open('list'));
-  get('add-injury').addEventListener('click', () => open('add'));
-  get('lock-injuries').addEventListener('click', () => {
-    entries = null;
-    render();
-    get('injury-status').textContent = 'De blessurekaart is vergrendeld.';
-    get('view-injuries').focus();
+  get('add-injury').addEventListener('click', () => {
+    form.reset();
+    get('injury-error').hidden = true;
+    dialog.showModal();
   });
   get('injury-cancel').addEventListener('click', () => dialog.close());
   dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
@@ -931,33 +935,25 @@ loadScores();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || !live) return;
-    const adding = mode === 'add';
     const player = get('injury-player').value;
     const part = partSelect.value;
     const error = get('injury-error');
     error.hidden = true;
     busy = get('injury-submit').disabled = get('injury-cancel').disabled = true;
     try {
-      const payload = {action: mode, password: password.value};
-      if (adding) Object.assign(payload, {player, part});
+      const payload = {action: 'add', player, part, password: password.value};
       password.value = '';
       const response = await fetch(api, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'De blessurekaart is tijdelijk niet beschikbaar.');
-      if (!Array.isArray(result) || !result.every(entry => entry && Object.hasOwn(playerNames, entry.player) && parts.has(entry.part))) {
-        throw new Error('De blessurekaart kon niet worden geladen.');
-      }
-      entries = result;
-      if (adding) view = parts.get(part).view ?? view;
+      entries = await injuryEntries(response);
+      injuryRevision++;
+      view = parts.get(part).view ?? view;
       dialog.close();
       render();
-      get('injury-status').textContent = adding
-        ? playerNames[player] + ' · ' + parts.get(part).label + ' gemarkeerd.'
-        : 'De geregistreerde lichaamsdelen lichten op.';
+      get('injury-status').textContent = playerNames[player] + ' · ' + parts.get(part).label + ' gemarkeerd.';
       get('injury-title').focus();
     } catch (failure) {
       error.textContent = failure instanceof TypeError ? 'Verbinding verbroken. Probeer het opnieuw.' : failure.message;
@@ -968,7 +964,8 @@ loadScores();
     }
   });
 
-  if (!live) get('injury-status').textContent = 'Open het live dashboard om blessures te registreren.';
+  if (live) loadInjuries();
+  else get('injury-status').textContent = 'Open het live dashboard om blessures te bekijken of te registreren.';
   render();
 })();
 </script>
