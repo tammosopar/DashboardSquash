@@ -10,6 +10,6 @@ Een statisch dashboard voor Tammo en Seger met de stand, het aantal gewonnen gam
 
 ## Een uitslag toevoegen
 
-Kies **Uitslag toevoegen**, vul de datum en het aantal gewonnen games in en klik op **Opslaan**. Op GitHub Pages vraagt het dashboard om een GitHub fine-grained personal access token. Geef dit token toegang tot uitsluitend deze repository en zet **Contents** op **Read and write**. GitHub controleert de schrijfrechten en slaat de uitslag op in `scores.json`. Bezoekers zien de update nadat GitHub Pages opnieuw heeft gepubliceerd. De knop werkt ook in de lokale demo, waar nieuwe uitslagen alleen in de browser worden bewaard.
+Kies **Uitslag toevoegen** en vul de datum, het aantal gewonnen games en het gedeelde wachtwoord in. Nieuwe uitslagen worden door de server gecontroleerd en opgeslagen, waarna ze direct zichtbaar zijn voor bezoekers. In de lokale demo worden nieuwe uitslagen alleen in de browser bewaard.
 
-Om een fout in een gepubliceerde uitslag te corrigeren, wijzig je de betreffende regel in `scores.json` op GitHub. Deel het token niet met bezoekers.
+De eerste vier uitslagen staan ook in `scores.json`. Nieuwe uitslagen worden opgeslagen in de database van de DashboardSquash API.
