@@ -291,6 +291,39 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--pink); font-weight: 770
   .court { display: none; }
   .player span, h1 .versus, .games > div, .tweeners, .hero { border: 1px solid CanvasText; }
 }
+.injury-panel {
+  margin-top: 1.15rem;
+  padding: clamp(.85rem, 3vw, 1.35rem);
+  border-color: #7855c1;
+  background: linear-gradient(132deg, #302158, #1d1535 70%);
+}
+.injury-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .75rem; }
+.injury-top h2 { font-size: clamp(1.45rem, 3vw, 1.95rem); font-weight: 880; letter-spacing: -.05em; }
+#injury-status { margin-top: .24rem; max-width: 46ch; }
+.injury-actions { display: flex; flex-wrap: wrap; gap: .58rem; }
+.injury-actions button { padding-inline: .62rem; font-size: .88rem; }
+.body-view { display: flex; gap: .4rem; margin: .95rem 0 .7rem; }
+.body-angle { min-height: 2rem; padding: .3rem .66rem; border-color: #8065ac; background: #261b44; color: var(--ink); font-size: .83rem; }
+.body-angle[aria-pressed="true"] { border-color: #cfb8ff; background: #cfb8ff; color: #281745; }
+.body-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.body-card {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: .45rem;
+  border: 1px solid #6b548f;
+  border-radius: .6rem;
+  padding: .65rem .42rem .75rem;
+  background: radial-gradient(ellipse at 50% 45%, #46346b, #24183e 77%);
+}
+.body-card h3 { margin: 0; font-size: 1.07rem; font-weight: 850; }
+.body-card canvas { display: block; width: min(100%, 10rem); height: auto; }
+.body-labels { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; padding: 0; margin: 0; list-style: none; }
+.body-labels li { max-width: 100%; padding: .2rem .38rem; border: 1px solid #a68aca; border-radius: .25rem; color: var(--ink); font-size: .77rem; overflow-wrap: anywhere; }
+#injury-fields { display: grid; gap: .8rem; }
+#injury-dialog select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem 1.9rem .5rem .5rem; border: 1px solid #765895; border-radius: .39rem; background: #140c25; color: var(--ink); font: inherit; }
+#injury-error { color: #ffc4cf; }
 </style>
 </head>
 <body>
@@ -340,6 +373,35 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--pink); font-weight: 770
     <p class="help">Een streepje bij tweeners betekent dat er geen aantal is ingevuld.</p>
   </section>
   <p id="notice" role="status"></p>
+  <section class="panel injury-panel" aria-labelledby="injury-title">
+    <div class="injury-top">
+      <div>
+        <h2 id="injury-title" tabindex="-1">Blessurekaart</h2>
+        <p class="help" id="injury-status" role="status">Open de kaart met het dashboardwachtwoord.</p>
+      </div>
+      <div class="injury-actions">
+        <button class="secondary" id="view-injuries" type="button">Blessures bekijken</button>
+        <button class="primary" id="add-injury" type="button">+ Blessure toevoegen</button>
+        <button class="secondary" id="lock-injuries" type="button" hidden>Vergrendel</button>
+      </div>
+    </div>
+    <div class="body-view" role="group" aria-label="Kijkrichting">
+      <button class="body-angle" data-view="front" type="button" aria-pressed="true">Voorkant</button>
+      <button class="body-angle" data-view="back" type="button" aria-pressed="false">Achterkant</button>
+    </div>
+    <div class="body-grid">
+      <article class="body-card tammo">
+        <h3>Tammo</h3>
+        <canvas id="body-tammo" width="360" height="660" aria-hidden="true"></canvas>
+        <ul class="body-labels" id="injuries-tammo" aria-label="Geregistreerde lichaamsdelen van Tammo" hidden></ul>
+      </article>
+      <article class="body-card seger">
+        <h3>Seger</h3>
+        <canvas id="body-seger" width="360" height="660" aria-hidden="true"></canvas>
+        <ul class="body-labels" id="injuries-seger" aria-label="Geregistreerde lichaamsdelen van Seger" hidden></ul>
+      </article>
+    </div>
+  </section>
 </main>
 <dialog id="entry" aria-labelledby="entry-title">
   <h2 id="entry-title">Uitslag toevoegen</h2>
@@ -380,6 +442,30 @@ legend { padding: 0; margin-bottom: .36rem; color: var(--pink); font-weight: 770
     <div class="actions">
       <button class="secondary" id="delete-cancel" type="button">Annuleren</button>
       <button class="danger" id="delete-submit" type="submit">Verwijder wedstrijd</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="injury-dialog" aria-labelledby="injury-dialog-title">
+  <h2 id="injury-dialog-title">Blessure toevoegen</h2>
+  <form id="injury-form">
+    <div id="injury-fields">
+      <label>Speler
+        <select id="injury-player" required>
+          <option value="tammo">Tammo</option>
+          <option value="seger">Seger</option>
+        </select>
+      </label>
+      <label>Lichaamsdeel
+        <select id="injury-part" required>
+          <option value="">Kies een lichaamsdeel</option>
+        </select>
+      </label>
+    </div>
+    <label>Wachtwoord<input id="injury-password" type="password" autocomplete="current-password" maxlength="128" required></label>
+    <p id="injury-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="secondary" id="injury-cancel" type="button">Annuleren</button>
+      <button class="primary" id="injury-submit" type="submit">Opslaan</button>
     </div>
   </form>
 </dialog>
@@ -653,6 +739,213 @@ deleteForm.addEventListener('submit', async event => {
 if (pages) byId('lead').textContent = 'Uitslagen worden geladen…';
 else render();
 loadScores();
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const section = document.getElementById('injury-title').closest('section');
+  const get = id => document.getElementById(id);
+  const api = 'https://dashboardsquash-api.magneticcraft3.chatgpt.site/injuries';
+  const playerNames = {tammo: 'Tammo', seger: 'Seger'};
+  const centerParts = [
+    ['head', 'Hoofd', 'M90 10 C104 10 110 20 109 33 C108 44 100 51 90 53 C80 51 72 44 71 33 C70 20 76 10 90 10Z'],
+    ['neck', 'Nek', 'M81 50 Q90 57 99 50 L103 62 Q90 68 77 62Z'],
+    ['chest', 'Borst', 'M75 64 Q90 70 105 64 L117 70 L113 89 L108 102 Q90 107 72 102 L67 89 L63 70Z', 'front'],
+    ['abdomen', 'Buik', 'M72 102 Q90 107 108 102 L111 127 L109 141 Q90 148 71 141 L69 127Z', 'front'],
+    ['upper-back', 'Bovenrug', 'M75 64 Q90 70 105 64 L117 70 L113 89 L108 102 Q90 107 72 102 L67 89 L63 70Z', 'back'],
+    ['lower-back', 'Onderrug', 'M72 102 Q90 107 108 102 L111 127 L109 141 Q90 148 71 141 L69 127Z', 'back']
+  ];
+  const pairedParts = [
+    ['shoulder', 'Schouder', 'M77 62 L63 69 L67 89 Q58 96 48 89 Q47 79 53 73 Q62 65 77 62Z'],
+    ['upper-arm', 'Bovenarm', 'M48 89 Q58 96 67 89 L60 113 L53 128 Q44 131 38 123 L42 108Z'],
+    ['elbow', 'Elleboog', 'M38 123 Q44 131 53 128 L48 137 Q40 142 33 135Z'],
+    ['forearm', 'Onderarm', 'M33 135 Q40 142 48 137 L38 157 L31 170 Q25 172 20 165 L26 146Z'],
+    ['wrist', 'Pols', 'M20 165 Q25 172 31 170 L27 179 Q20 182 15 176Z'],
+    ['hand', 'Hand', 'M15 176 Q20 182 27 179 L24 190 L15 202 Q10 205 10 199 L13 189 L7 193 Q3 193 6 188Z'],
+    ['hip', 'Heup', 'M69 127 L71 141 Q81 145 90 145 L90 158 L84 170 L56 166 Q53 145 60 136Z'],
+    ['thigh', 'Bovenbeen', 'M56 166 L84 170 L80 200 L75 219 Q66 225 56 220 L52 195 Q51 181 56 166Z'],
+    ['knee', 'Knie', 'M56 220 Q66 225 75 219 L76 234 Q66 241 55 234Z'],
+    ['shin', 'Scheenbeen', 'M55 234 Q66 241 76 234 L77 255 L72 280 L69 294 Q61 298 55 291 L53 269 Q49 252 55 234Z', 'front'],
+    ['calf', 'Kuit', 'M55 234 Q66 241 76 234 L77 255 L72 280 L69 294 Q61 298 55 291 L53 269 Q49 252 55 234Z', 'back'],
+    ['ankle', 'Enkel', 'M55 291 Q61 298 69 294 L69 305 Q61 309 54 305Z'],
+    ['foot', 'Voet', 'M54 305 Q61 309 69 305 L71 316 Q72 322 67 323 L43 323 Q38 322 40 317 L47 311Z']
+  ];
+  const groups = [
+    ['Hoofd, nek en romp', ['head', 'neck', 'chest', 'abdomen', 'upper-back', 'lower-back']],
+    ['Schouders, armen en handen', ['shoulder', 'upper-arm', 'elbow', 'forearm', 'wrist', 'hand']],
+    ['Heupen, benen en voeten', ['hip', 'thigh', 'knee', 'shin', 'calf', 'ankle', 'foot']]
+  ];
+  const parts = new Map(centerParts.map(([id, label, shape, view]) => [id, {label, shape, view}]));
+  for (const [id, label, shape, view] of pairedParts) {
+    for (const [side, name] of [['left', 'links'], ['right', 'rechts']]) {
+      parts.set(side + '-' + id, {label: label + ' ' + name, shape, view, side});
+    }
+  }
+
+  const partSelect = get('injury-part');
+  for (const [label, ids] of groups) {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    for (const id of ids) {
+      const values = parts.has(id) ? [id] : ['left-' + id, 'right-' + id];
+      for (const value of values) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = parts.get(value).label;
+        group.append(option);
+      }
+    }
+    partSelect.append(group);
+  }
+
+  const buttons = [...section.querySelectorAll('.body-angle')];
+  const dialog = get('injury-dialog');
+  const form = get('injury-form');
+  const password = get('injury-password');
+  const live = location.protocol === 'https:' && location.hostname === 'tammosopar.github.io';
+  let entries = null;
+  let view = 'front';
+  let mode = 'list';
+  let busy = false;
+
+  function drawBody(player, marked) {
+    const canvas = get('body-' + player);
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.setTransform(2, 0, 0, 2, 0, 0);
+    context.clearRect(0, 0, 180, 330);
+    context.lineWidth = 0.9;
+    context.lineJoin = 'round';
+    const accent = player === 'tammo' ? '#e7ff59' : '#ff9cdc';
+
+    for (const [id, region] of parts) {
+      if (region.view && region.view !== view) continue;
+      const highlighted = marked.has(id);
+      context.save();
+      const mirroredSide = view === 'front' ? 'left' : 'right';
+      if (region.side === mirroredSide) {
+        context.translate(180, 0);
+        context.scale(-1, 1);
+      }
+      const shape = new Path2D(region.shape);
+      if (highlighted) {
+        context.shadowBlur = 9;
+        context.shadowColor = accent;
+        context.fillStyle = accent;
+        context.strokeStyle = '#fff5fa';
+      } else {
+        context.fillStyle = region.side || region.view ? '#6d6292' : '#8276a5';
+        context.strokeStyle = '#beaeda';
+      }
+      context.fill(shape);
+      context.stroke(shape);
+      context.restore();
+    }
+
+    context.lineWidth = 0.85;
+    context.strokeStyle = '#352748';
+    if (view === 'front') {
+      context.stroke(new Path2D('M80 31 H85 M95 31 H100 M86 42 Q90 44 94 42'));
+    } else {
+      context.stroke(new Path2D('M90 70 V138'));
+    }
+  }
+
+  function render() {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    for (const player of Object.keys(playerNames)) {
+      const marked = new Set((entries ?? []).filter(entry => entry.player === player).map(entry => entry.part));
+      drawBody(player, marked);
+      const list = get('injuries-' + player);
+      list.hidden = entries === null;
+      list.replaceChildren();
+      if (entries === null) continue;
+      for (const label of marked.size ? [...parts].filter(([id]) => marked.has(id)).map(([, part]) => part.label) : ['Geen blessures geregistreerd']) {
+        const item = document.createElement('li');
+        item.textContent = label;
+        list.append(item);
+      }
+    }
+    get('lock-injuries').hidden = entries === null;
+    get('view-injuries').hidden = entries !== null || !live;
+    get('add-injury').hidden = !live;
+  }
+
+  function open(action) {
+    mode = action;
+    const adding = action === 'add';
+    const fields = get('injury-fields');
+    form.reset();
+    fields.hidden = !adding;
+    for (const select of fields.querySelectorAll('select')) select.disabled = !adding;
+    get('injury-dialog-title').textContent = adding ? 'Blessure toevoegen' : 'Blessurekaart openen';
+    get('injury-submit').textContent = adding ? 'Opslaan' : 'Kaart openen';
+    get('injury-error').hidden = true;
+    dialog.showModal();
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      view = button.dataset.view;
+      render();
+    });
+  }
+  get('view-injuries').addEventListener('click', () => open('list'));
+  get('add-injury').addEventListener('click', () => open('add'));
+  get('lock-injuries').addEventListener('click', () => {
+    entries = null;
+    render();
+    get('injury-status').textContent = 'De blessurekaart is vergrendeld.';
+    get('view-injuries').focus();
+  });
+  get('injury-cancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('close', () => { password.value = ''; });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || !live) return;
+    const adding = mode === 'add';
+    const player = get('injury-player').value;
+    const part = partSelect.value;
+    const error = get('injury-error');
+    error.hidden = true;
+    busy = get('injury-submit').disabled = get('injury-cancel').disabled = true;
+    try {
+      const payload = {action: mode, password: password.value};
+      if (adding) Object.assign(payload, {player, part});
+      password.value = '';
+      const response = await fetch(api, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'De blessurekaart is tijdelijk niet beschikbaar.');
+      if (!Array.isArray(result) || !result.every(entry => entry && Object.hasOwn(playerNames, entry.player) && parts.has(entry.part))) {
+        throw new Error('De blessurekaart kon niet worden geladen.');
+      }
+      entries = result;
+      if (adding) view = parts.get(part).view ?? view;
+      dialog.close();
+      render();
+      get('injury-status').textContent = adding
+        ? playerNames[player] + ' · ' + parts.get(part).label + ' gemarkeerd.'
+        : 'De geregistreerde lichaamsdelen lichten op.';
+      get('injury-title').focus();
+    } catch (failure) {
+      error.textContent = failure instanceof TypeError ? 'Verbinding verbroken. Probeer het opnieuw.' : failure.message;
+      error.hidden = false;
+      password.focus();
+    } finally {
+      busy = get('injury-submit').disabled = get('injury-cancel').disabled = false;
+    }
+  });
+
+  if (!live) get('injury-status').textContent = 'Open het live dashboard om blessures te registreren.';
+  render();
+})();
 </script>
 </body>
 </html>
