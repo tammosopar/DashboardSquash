@@ -3,72 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="De onderlinge squashstand van Tammo en Seger.">
+<meta name="description" content="Squashuitslagen, games en tweeners van Tammo en Seger.">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <title>Squash · Tammo &amp; Seger</title>
 <style>
 :root {
-  color-scheme: dark; font-family: system-ui, sans-serif;
-  --bg: #111817; --panel: #1c2724; --edge: #364741;
-  --ink: #f0f7f3; --muted: #adbbb5; --lime: #d3f778; --blue: #a9d8fa;
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  --bg: #101413;
+  --panel: #191f1c;
+  --line: #36433b;
+  --ink: #f3f7f4;
+  --muted: #b2beb6;
+  --tammo: #d7f67d;
+  --seger: #a9ddf9;
 }
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); }
-main { width: min(100% - 2rem, 62rem); margin: 2rem auto 3rem; }
-header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.15rem; }
-.brand { display: flex; align-items: center; gap: .6rem; font-weight: 750; letter-spacing: -.025em; }
-.ball { display: inline-block; width: 1.2rem; height: 1.2rem; border: 2px solid var(--lime); border-radius: 50%; position: relative; }
-.ball::after { content: ''; position: absolute; width: .22rem; height: .22rem; background: var(--lime); border-radius: 50%; top: .22rem; right: .2rem; }
-button, input { font: inherit; }
-button { border: 1px solid transparent; border-radius: .65rem; cursor: pointer; min-height: 2.75rem; padding: .55rem 1rem; font-weight: 700; }
-.primary { background: var(--lime); color: #141d0a; }
-.secondary { background: transparent; color: var(--ink); border-color: var(--edge); }
-button:hover { filter: brightness(1.09); }
-button:disabled { opacity: .6; cursor: wait; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-.hero { background: linear-gradient(125deg,#26362b,#1d2b2c); border: 1px solid var(--edge); border-radius: 1.25rem; padding: clamp(1.2rem, 4vw, 2.6rem); position: relative; overflow: hidden; }
-.hero::before { content: ''; position: absolute; inset: .7rem; border: 1px solid #ffffff0f; border-radius: .8rem; pointer-events: none; }
-h1, h2, p { margin: 0; }
-h1 { font-size: clamp(1.6rem, 5vw, 2.75rem); letter-spacing: -.05em; text-align: center; }
-.scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(.5rem, 4vw, 2.5rem); margin: .8rem auto 0; max-width: 39rem; text-align: center; }
-.player { display: grid; gap: .35rem; }
-.player strong { font-size: clamp(3.55rem, 12vw, 7rem); line-height: 1; letter-spacing: -.09em; font-variant-numeric: tabular-nums; }
-.player span { font-size: clamp(1rem, 3vw, 1.35rem); font-weight: 750; }
-.tammo { color: var(--lime); } .seger { color: var(--blue); }
-.divider { color: var(--muted); font-size: 1.5rem; }
-#lead { color: var(--muted); text-align: center; margin-top: 1.2rem; }
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-block: .8rem; }
-.metric, .history { background: var(--panel); border: 1px solid var(--edge); border-radius: 1rem; }
-.metric { padding: .9rem 1rem; min-width: 0; }
-.metric span { display: block; color: var(--muted); font-size: .9rem; }
-.metric strong { display: block; margin-top: .2rem; font-size: clamp(1.1rem, 3.7vw, 1.65rem); letter-spacing: -.04em; }
-.history { padding: clamp(.8rem, 3vw, 1.5rem); }
-.history h2, dialog h2 { font-size: 1.25rem; letter-spacing: -.02em; }
-table { width: 100%; border-collapse: collapse; margin-top: .7rem; }
-th, td { padding: .7rem .35rem; text-align: left; }
-thead { color: var(--muted); font-size: .875rem; }
-tbody tr { border-top: 1px solid var(--edge); }
+main { width: min(100% - 2rem, 69rem); margin: 0 auto; padding: 1.2rem 0 3rem; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: .65rem; font-weight: 750; letter-spacing: -.025em; }
+.ball { display: inline-block; width: 1.35rem; height: 1.35rem; border: 2px solid var(--tammo); border-radius: 50%; position: relative; }
+.ball::after { content: ''; position: absolute; width: .25rem; height: .25rem; background: var(--tammo); border-radius: 50%; top: .22rem; right: .22rem; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { margin: 1.25rem 0 1rem; font-size: clamp(2.15rem, 6vw, 4.25rem); letter-spacing: -.075em; line-height: 1.07; }
+h1 span { color: var(--muted); font-weight: 450; font-size: .64em; letter-spacing: -.055em; }
+.overview { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: .85rem; margin-bottom: .85rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; }
+.hero { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.05rem, 3.5vw, 1.65rem); background: linear-gradient(130deg, #25382a 4%, #202c29 80%); }
+.hero::before { content: ''; position: absolute; inset: .6rem; z-index: -1; border: 1px solid #d5f3d71f; border-radius: .65rem; }
+.hero::after { content: ''; position: absolute; inset: 42% .6rem 0; z-index: -1; border-top: 1px solid #d5f3d71f; background: linear-gradient(90deg, transparent calc(50% - .5px), #d5f3d71f calc(50% - .5px), #d5f3d71f calc(50% + .5px), transparent calc(50% + .5px)); }
+.section-title { font-size: 1rem; font-weight: 700; }
+.scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; text-align: center; align-items: center; gap: .7rem; max-width: 33rem; margin: .55rem auto 0; }
+.player { display: grid; gap: .22rem; }
+.player strong { font-size: clamp(4.5rem, 10.5vw, 7.5rem); font-variant-numeric: tabular-nums; line-height: .96; letter-spacing: -.09em; }
+.player span { font-size: clamp(1rem, 3vw, 1.24rem); font-weight: 720; }
+.tammo { color: var(--tammo); }
+.seger { color: var(--seger); }
+.dash { color: var(--muted); font-size: 1.4rem; }
+#lead { color: var(--muted); text-align: center; margin-top: .9rem; font-size: .88rem; }
+.summary { display: grid; grid-template-rows: auto auto; }
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; padding: 1rem; }
+.games dt { color: var(--muted); font-size: .88rem; }
+.games dd { display: block; margin-top: .2rem; font-weight: 750; font-size: clamp(1.3rem, 3.5vw, 1.9rem); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.tweeners { padding: .9rem 1rem 1rem; border-top: 1px solid var(--line); }
+.tweeners dl { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: .55rem; }
+.tweeners dl div { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.tweeners dt { color: var(--muted); font-size: .88rem; }
+.tweeners dd { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.history { padding: 1rem; }
+.history h2, dialog h2 { font-size: 1.2rem; letter-spacing: -.035em; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; margin-top: .55rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: .6rem .26rem; text-align: left; }
+thead { color: var(--muted); font-size: .83rem; }
+thead tr:first-child th { padding-bottom: .2rem; }
+thead tr:last-child th { padding-top: .2rem; }
+tbody tr { border-top: 1px solid var(--line); }
 th:first-child, td:first-child { padding-left: 0; }
 th:last-child, td:last-child { padding-right: 0; }
-.number { text-align: center; font-variant-numeric: tabular-nums; }
-.winner { display: inline-block; color: var(--ink); font-size: .875rem; font-weight: 650; }
+.number { text-align: center; }
+.score { font-weight: 750; }
+.winner { font-size: .85rem; font-weight: 650; }
+.unrecorded, .help { color: var(--muted); }
+.history .help { margin-top: .55rem; }
 #notice { color: var(--muted); margin-top: .8rem; }
-dialog { width: min(100% - 2rem, 29rem); border: 1px solid var(--edge); background: var(--panel); color: var(--ink); border-radius: 1rem; padding: 1.25rem; max-height: calc(100dvh - 2rem); }
-dialog::backdrop { background: #080e0cba; }
-form { display: grid; gap: .8rem; margin-top: .9rem; }
-label { display: grid; gap: .3rem; font-size: .95rem; font-weight: 650; min-width: 0; }
-input { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem; border: 1px solid var(--edge); border-radius: .5rem; background: var(--bg); color: var(--ink); }
+#notice:empty { display: none; }
+button, input { font: inherit; }
+button { min-height: 2.75rem; padding: .52rem .9rem; border: 1px solid transparent; border-radius: .55rem; cursor: pointer; font-weight: 750; }
+button:hover { filter: brightness(1.11); }
+button:disabled { opacity: .6; cursor: wait; }
+.primary { background: var(--tammo); color: #141d0a; }
+.secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+:focus-visible { outline: 2px solid var(--seger); outline-offset: 3px; }
+dialog { width: min(100% - 1.5rem, 29rem); max-height: calc(100dvh - 1.5rem); padding: 1.1rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: #080e0cc7; }
+form { display: grid; gap: .8rem; margin-top: .8rem; }
+label { display: grid; gap: .3rem; min-width: 0; font-size: .93rem; font-weight: 650; }
+input { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--bg); color: var(--ink); }
 .inputs, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-.help { font-size: .875rem; color: var(--muted); }
-a { color: var(--blue); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: .35rem; font-weight: 700; }
+.help { font-size: .85rem; }
 #error { color: #ffc0ad; }
 [hidden] { display: none !important; }
-@media (max-width: 380px) {
-  main { width: calc(100% - 1rem); margin-top: 1rem; }
-  .metrics { gap: .35rem; }
-  .metric { padding: .6rem .45rem; }
-  th, td { padding-inline: .2rem; }
+@media (max-width: 690px) {
+  .overview { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: 1fr 1.15fr; grid-template-rows: auto; align-items: stretch; }
+  .games { grid-template-columns: 1fr; gap: .45rem; }
+  .games > div { display: flex; align-items: baseline; justify-content: space-between; gap: .25rem; flex-wrap: wrap; }
+  .games dd { margin: 0; }
+  .tweeners { border-top: 0; border-left: 1px solid var(--line); }
+  .tweeners dl { grid-template-columns: 1fr; gap: .15rem; }
+  .tweeners dl div { justify-content: space-between; }
+}
+@media (max-width: 430px) {
+  main { width: calc(100% - 1rem); }
+  .history, .games, .tweeners { padding-inline: .62rem; }
+  table { font-size: .88rem; }
+  th, td { padding-inline: .18rem; }
+  thead { font-size: .76rem; }
+  .winner { font-size: .78rem; }
 }
 </style>
 </head>
@@ -78,26 +114,44 @@ a { color: var(--blue); }
     <div class="brand"><span class="ball" aria-hidden="true"></span> Squashstanden</div>
     <button class="primary" id="add" type="button">+ Uitslag toevoegen</button>
   </header>
-  <section class="hero" aria-labelledby="title">
-    <h1 id="title">Tammo vs. Seger</h1>
-    <div class="scoreboard" aria-label="Gewonnen wedstrijden">
-      <div class="player tammo"><strong id="tammo-wins">–</strong><span>Tammo</span></div>
-      <span class="divider" aria-hidden="true">–</span>
-      <div class="player seger"><strong id="seger-wins">–</strong><span>Seger</span></div>
-    </div>
-    <p id="lead" aria-live="polite"></p>
-  </section>
-  <section class="metrics" aria-label="Statistieken">
-    <div class="metric"><span>Wedstrijden</span><strong id="count">–</strong></div>
-    <div class="metric"><span>Games totaal</span><strong id="games">–</strong></div>
-    <div class="metric"><span>Laatste winnaar</span><strong id="latest">–</strong></div>
-  </section>
-  <section class="history" aria-labelledby="history-title">
+  <h1>Tammo <span>vs.</span> Seger</h1>
+  <div class="overview">
+    <section class="panel hero" aria-labelledby="score-title">
+      <h2 class="section-title" id="score-title">Gewonnen wedstrijden</h2>
+      <div class="scoreboard">
+        <div class="player tammo"><strong id="tammo-wins">–</strong><span>Tammo</span></div>
+        <span class="dash" aria-hidden="true">–</span>
+        <div class="player seger"><strong id="seger-wins">–</strong><span>Seger</span></div>
+      </div>
+      <p id="lead" aria-live="polite"></p>
+    </section>
+    <section class="panel summary" aria-label="Statistieken">
+      <dl class="games">
+        <div><dt>Wedstrijden</dt><dd id="count">–</dd></div>
+        <div><dt>Games totaal</dt><dd id="games">–</dd></div>
+      </dl>
+      <div class="tweeners">
+        <h2 class="section-title">Geregistreerde tweeners</h2>
+        <dl>
+          <div><dt>Tammo</dt><dd id="tammo-tweener-total" class="tammo">–</dd></div>
+          <div><dt>Seger</dt><dd id="seger-tweener-total" class="seger">–</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+  <section class="panel history" aria-labelledby="history-title">
     <h2 id="history-title">Uitslagen</h2>
-    <table aria-labelledby="history-title">
-      <thead><tr><th scope="col">Datum</th><th scope="col" class="number">Tammo</th><th scope="col" class="number">Seger</th><th scope="col">Winnaar</th></tr></thead>
-      <tbody id="results"></tbody>
-    </table>
+    <div class="table-wrap">
+      <table aria-labelledby="history-title">
+        <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup><colgroup span="1"></colgroup>
+        <thead>
+          <tr><th scope="col" rowspan="2">Datum</th><th scope="colgroup" colspan="2" class="number">Games</th><th scope="colgroup" colspan="2" class="number">Tweeners</th><th scope="col" rowspan="2">Winnaar</th></tr>
+          <tr><th scope="col" class="number tammo">Tammo</th><th scope="col" class="number seger">Seger</th><th scope="col" class="number tammo">Tammo</th><th scope="col" class="number seger">Seger</th></tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+    <p class="help">Een streepje bij tweeners betekent dat er geen aantal is ingevuld.</p>
   </section>
   <p id="notice" role="status"></p>
 </main>
@@ -105,10 +159,21 @@ a { color: var(--blue); }
   <h2 id="entry-title">Uitslag toevoegen</h2>
   <form id="score-form">
     <label>Wedstrijddatum<input id="date" type="date" required></label>
-    <div class="inputs">
-      <label>Tammo · games<input id="tammo" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
-      <label>Seger · games<input id="seger" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
-    </div>
+    <fieldset>
+      <legend>Gewonnen games</legend>
+      <div class="inputs">
+        <label>Tammo<input id="tammo" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
+        <label>Seger<input id="seger" type="number" inputmode="numeric" min="0" max="999" step="1" required></label>
+      </div>
+    </fieldset>
+    <fieldset aria-describedby="tweener-help">
+      <legend>Tweeners</legend>
+      <div class="inputs">
+        <label>Tammo<input id="tammo-tweeners" type="number" inputmode="numeric" min="0" max="999" step="1"></label>
+        <label>Seger<input id="seger-tweeners" type="number" inputmode="numeric" min="0" max="999" step="1"></label>
+      </div>
+      <p id="tweener-help" class="help">Leeg laten als het aantal onbekend is.</p>
+    </fieldset>
     <div id="auth" hidden>
       <label>Wachtwoord<input id="password" type="password" autocomplete="current-password" maxlength="128" spellcheck="false"></label>
     </div>
@@ -124,8 +189,8 @@ a { color: var(--blue); }
 [
   {"date":"2026-11-11","tammo":4,"seger":3},
   {"date":"2026-11-18","tammo":5,"seger":3},
-  {"date":"2026-11-25","tammo":4,"seger":2},
-  {"date":"2026-12-02","tammo":3,"seger":4}
+  {"date":"2026-11-25","tammo":4,"seger":2,"segerTweeners":2},
+  {"date":"2026-12-02","tammo":3,"seger":4,"tammoTweeners":1,"segerTweeners":3}
 ]
 </script>
 <script>
@@ -155,9 +220,19 @@ function validScore(value) {
   return Number.isInteger(value) && value >= 0 && value <= 999;
 }
 
+function validOptionalScore(value) {
+  return value == null || validScore(value);
+}
+
+function optionalCount(id) {
+  const input = byId(id);
+  return input.value === '' ? null : input.valueAsNumber;
+}
+
 function validateScores(data) {
   if (!Array.isArray(data) || !data.every(row => row && validDate(row.date) &&
-      validScore(row.tammo) && validScore(row.seger) && row.tammo !== row.seger) ||
+      validScore(row.tammo) && validScore(row.seger) && row.tammo !== row.seger &&
+      validOptionalScore(row.tammoTweeners) && validOptionalScore(row.segerTweeners)) ||
       new Set(data.map(row => row.date)).size !== data.length) {
     throw new Error('Het scorebestand bevat ongeldige uitslagen.');
   }
@@ -181,7 +256,10 @@ function render() {
     (tammoWins > segerWins ? 'Tammo' : 'Seger') + ' leidt in gewonnen wedstrijden';
   byId('count').textContent = ordered.length;
   byId('games').textContent = tammoGames + ' – ' + segerGames;
-  byId('latest').textContent = ordered.length ? winner(ordered[0]) : '–';
+  for (const player of ['tammo', 'seger']) {
+    const counts = ordered.map(row => row[player + 'Tweeners']).filter(count => count != null);
+    byId(player + '-tweener-total').textContent = counts.length ? counts.reduce((total, count) => total + count, 0) : '–';
+  }
   const rows = ordered.map(row => {
     const tr = document.createElement('tr');
     const time = document.createElement('time');
@@ -190,9 +268,15 @@ function render() {
     tr.insertCell().append(time);
     for (const player of ['tammo', 'seger']) {
       const cell = tr.insertCell();
-      cell.className = 'number';
+      cell.className = 'number score';
       if (row[player] === Math.max(row.tammo, row.seger)) cell.classList.add(player);
       cell.textContent = row[player];
+    }
+    for (const player of ['tammo', 'seger']) {
+      const cell = tr.insertCell();
+      const count = row[player + 'Tweeners'];
+      cell.className = count == null ? 'number unrecorded' : 'number ' + player;
+      cell.textContent = count ?? '–';
     }
     const label = document.createElement('span');
     label.className = 'winner';
@@ -211,7 +295,10 @@ function showError(message) {
 function mergeScore(existing, match) {
   const sameDate = existing.find(row => row.date === match.date);
   if (!sameDate) return [...existing, match].sort((a,b) => a.date.localeCompare(b.date));
-  if (sameDate.tammo === match.tammo && sameDate.seger === match.seger) return existing;
+  if (sameDate.tammo === match.tammo && sameDate.seger === match.seger &&
+      ['tammoTweeners', 'segerTweeners'].every(key => match[key] == null || match[key] === sameDate[key])) {
+    return existing;
+  }
   throw new Error('Voor deze datum staat al een andere uitslag.');
 }
 
@@ -227,7 +314,12 @@ async function publishScore(match, secret) {
 }
 
 function demoScores() {
-  return validateScores(JSON.parse(localStorage.getItem(demoKey) ?? JSON.stringify(seed)));
+  const stored = JSON.parse(localStorage.getItem(demoKey));
+  if (stored === null) return seed;
+  return validateScores(stored).map(row => {
+    const original = seed.find(match => match.date === row.date);
+    return {...original, ...row};
+  });
 }
 
 async function loadScores() {
@@ -245,7 +337,7 @@ async function loadScores() {
     scores = loaded;
     render();
   } catch {
-    if (revision === scoreRevision) byId('notice').textContent = 'De actuele uitslagen zijn tijdelijk niet beschikbaar. Hieronder staan de eerste vier uitslagen.';
+    if (revision === scoreRevision) byId('notice').textContent = 'De actuele uitslagen zijn tijdelijk niet beschikbaar. De eerste vier uitslagen zijn wel zichtbaar.';
   }
 }
 
@@ -270,11 +362,14 @@ form.addEventListener('submit', async event => {
   const match = {
     date: byId('date').value,
     tammo: byId('tammo').valueAsNumber,
-    seger: byId('seger').valueAsNumber
+    seger: byId('seger').valueAsNumber,
+    tammoTweeners: optionalCount('tammo-tweeners'),
+    segerTweeners: optionalCount('seger-tweeners')
   };
   if (!validDate(match.date) || match.date > todayFormat.format(new Date()) ||
-      !validScore(match.tammo) || !validScore(match.seger)) {
-    showError('Vul een geldige datum en twee hele scores in.');
+      !validScore(match.tammo) || !validScore(match.seger) ||
+      !validOptionalScore(match.tammoTweeners) || !validOptionalScore(match.segerTweeners)) {
+    showError('Vul een geldige datum en hele aantallen games en tweeners in.');
     return;
   }
   if (match.tammo === match.seger) {
